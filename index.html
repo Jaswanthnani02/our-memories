@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Memories</title>
+<meta name="description" content="A little slideshow of us.">
+<meta name="theme-color" content="#1a0f12">
+<meta property="og:title" content="Our Memories">
+<meta property="og:description" content="A little slideshow of us.">
+<meta property="og:image" content="photos/06.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0f12;
+    --ink: #fff7f2;
+    --muted: rgba(255, 240, 232, .72);
+    --rose: #f4a6b8;
+    --rose-deep: #e0607e;
+    --glass: rgba(26, 15, 18, .42);
+    --fade: 1.4s;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body {
+    font-family: "Lora", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------- Slides ---------- */
+  .stage { position: fixed; inset: 0; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade) ease; }
+  .slide.active { opacity: 1; z-index: 1; }
+  .slide .blur {
+    position: absolute; inset: -40px;
+    background-size: cover; background-position: center;
+    filter: blur(36px) brightness(.45) saturate(1.2);
+    transform: scale(1.1);
+  }
+  .slide .frame {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(130px, calc(env(safe-area-inset-bottom) + 120px));
+  }
+  .slide img {
+    max-width: 100%; max-height: 100%;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    transform: scale(1.0);
+  }
+  .slide.active img { animation: drift 7s ease-out forwards; }
+  @keyframes drift { from { transform: scale(1.0); } to { transform: scale(1.04); } }
+
+  .caption {
+    position: absolute; left: 0; right: 0;
+    bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
+    text-align: center; padding: 0 20px;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .9s ease .5s, transform .9s ease .5s;
+  }
+  .slide.active .caption { opacity: 1; transform: none; }
+  .caption .line { font-family: "Dancing Script", cursive; font-size: clamp(24px, 5.4vw, 38px); line-height: 1.15; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  .caption .when { margin-top: 4px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- Cover and closing note ---------- */
+  .panel {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 32px 24px;
+    background: radial-gradient(120% 90% at 50% 30%, rgba(224, 96, 126, .28), transparent 60%), var(--bg);
+    transition: opacity 1s ease, visibility 1s;
+  }
+  .panel.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .panel .for { font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--rose); }
+  .panel h1 { font-family: "Dancing Script", cursive; font-weight: 700; font-size: clamp(46px, 12vw, 92px); line-height: 1.05; margin: 10px 0 14px; }
+  .panel p { max-width: 34ch; color: var(--muted); font-size: 17px; line-height: 1.6; }
+  .panel .note { font-style: italic; color: var(--ink); white-space: pre-line; }
+  .panel .sign { margin-top: 18px; font-family: "Dancing Script", cursive; font-size: 28px; color: var(--rose); }
+  .cta {
+    margin-top: 30px; padding: 14px 30px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color: #2a0d15; font-weight: 500; font-size: 16px; letter-spacing: .04em;
+    box-shadow: 0 10px 30px rgba(224, 96, 126, .35);
+    transition: transform .2s ease;
+  }
+  .cta:hover, .cta:focus-visible { transform: translateY(-2px); }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.35); box-shadow: none; margin-top: 14px; }
+  .heart-pulse { font-size: 34px; color: var(--rose-deep); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 3;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  .controls button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .controls button:hover, .controls button:focus-visible { background: rgba(255,255,255,.12); outline: none; }
+  .controls svg { width: 20px; height: 20px; fill: currentColor; }
+  .dots { display: flex; gap: 7px; padding: 0 4px; }
+  .dot { width: 8px !important; height: 8px !important; padding: 0; border-radius: 50%; background: rgba(255,255,255,.35) !important; transition: all .3s ease; }
+  .dot.on { width: 22px !important; border-radius: 6px; background: var(--rose) !important; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; z-index: 3; background: linear-gradient(90deg, var(--rose), var(--rose-deep)); width: 0; }
+
+  /* ---------- Floating hearts ---------- */
+  .hearts { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  .hearts span { position: absolute; bottom: -40px; color: var(--rose); opacity: 0; animation: rise linear forwards; }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: .75; }
+    100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide.active img, .heart-pulse { animation: none; }
+    .hearts { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     EDIT THESE: her name, the title, and your note to her.
+     ============================================================ -->
+<script>
+  const CONFIG = {
+    herName: "My Love",                 // e.g. "Priya"
+    title: "Our Memories",
+    intro: "A few of my favourite moments with you.",
+    note: "Every picture here is a day I got to spend with you,\nand every one of them made me luckier.\nHere's to so many more.",
+    signOff: "Forever yours",
+    secondsPerSlide: 5,
+    slides: [
+      { src: "photos/01.jpg", when: "October 2024", line: "Hello, you" },
+      { src: "photos/02.jpg", when: "June 2025",    line: "My favourite person" },
+      { src: "photos/03.jpg", when: "October 2025", line: "The way you smile" },
+      { src: "photos/04.jpg", when: "October 2025", line: "Lights, sand and you" },
+      { src: "photos/05.jpg", when: "November 2025", line: "Us, by the ocean" },
+      { src: "photos/06.jpg", when: "October 2026", line: "When I am with you, I am lucky" }
+    ]
+  };
+</script>
+
+<div class="progress" id="progress"></div>
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<section class="panel" id="cover">
+  <div class="heart-pulse" aria-hidden="true">&#10084;</div>
+  <div class="for" id="coverFor"></div>
+  <h1 id="coverTitle"></h1>
+  <p id="coverIntro"></p>
+  <button class="cta" id="start">Open it &#10084;</button>
+</section>
+
+<section class="panel hidden" id="ending">
+  <div class="heart-pulse" aria-hidden="true">&#10084;</div>
+  <div class="for" id="endFor"></div>
+  <h1>I love you</h1>
+  <p class="note" id="endNote"></p>
+  <div class="sign" id="endSign"></div>
+  <button class="cta" id="replay">Watch again</button>
+</section>
+
+<nav class="controls" id="controls" aria-label="Slideshow controls">
+  <button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIcon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+</nav>
+
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const { slides } = CONFIG;
+  const stage = $("stage"), dotsEl = $("dots"), progress = $("progress");
+  const PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+  const PLAY = '<path d="M8 5v14l11-7z"/>';
+
+  // Fill text
+  $("coverFor").textContent = "For " + CONFIG.herName;
+  $("endFor").textContent = "For " + CONFIG.herName;
+  $("coverTitle").textContent = CONFIG.title;
+  $("coverIntro").textContent = CONFIG.intro;
+  $("endNote").textContent = CONFIG.note;
+  $("endSign").textContent = CONFIG.signOff;
+  document.title = CONFIG.title;
+
+  // Build slides and dots
+  const els = slides.map((s, i) => {
+    const el = document.createElement("figure");
+    el.className = "slide";
+    el.innerHTML =
+      '<div class="blur" style="background-image:url(\'' + s.src + '\')"></div>' +
+      '<div class="frame"><img alt="" loading="' + (i < 2 ? "eager" : "lazy") + '"></div>' +
+      '<figcaption class="caption"><div class="line"></div><div class="when"></div></figcaption>';
+    el.querySelector("img").src = s.src;
+    el.querySelector("img").alt = s.line || ("Photo " + (i + 1));
+    el.querySelector(".line").textContent = s.line || "";
+    el.querySelector(".when").textContent = s.when || "";
+    stage.appendChild(el);
+    const d = document.createElement("button");
+    d.className = "dot"; d.setAttribute("aria-label", "Go to photo " + (i + 1));
+    d.onclick = () => { go(i); restart(); };
+    dotsEl.appendChild(d);
+    return el;
+  });
+  const dots = [...dotsEl.children];
+
+  let idx = 0, playing = true, timer = null, started = 0;
+  const ms = CONFIG.secondsPerSlide * 1000;
+
+  function go(n) {
+    idx = (n + slides.length) % slides.length;
+    els.forEach((el, i) => {
+      el.classList.toggle("active", i === idx);
+      if (i === idx) { const img = el.querySelector("img"); img.style.animation = "none"; img.offsetHeight; img.style.animation = ""; }
+    });
+    dots.forEach((d, i) => d.classList.toggle("on", i === idx));
+  }
+
+  function tick() {
+    if (!playing) return;
+    const p = Math.min(1, (performance.now() - started) / ms);
+    progress.style.width = (p * 100) + "%";
+    if (p >= 1) {
+      if (idx === slides.length - 1) { finish(); return; }
+      go(idx + 1); started = performance.now();
+    }
+    timer = requestAnimationFrame(tick);
+  }
+  function restart() { started = performance.now(); cancelAnimationFrame(timer); if (playing) timer = requestAnimationFrame(tick); }
+  function setPlaying(v) {
+    playing = v;
+    $("playIcon").innerHTML = v ? PAUSE : PLAY;
+    $("play").setAttribute("aria-label", v ? "Pause" : "Play");
+    if (v) { started = performance.now() - (parseFloat(progress.style.width) || 0) / 100 * ms; timer = requestAnimationFrame(tick); }
+    else cancelAnimationFrame(timer);
+  }
+
+  function begin() {
+    $("cover").classList.add("hidden");
+    $("ending").classList.add("hidden");
+    go(0); setPlaying(true); restart();
+    burst(14);
+  }
+  function finish() {
+    setPlaying(false);
+    progress.style.width = "100%";
+    $("ending").classList.remove("hidden");
+    burst(28);
+  }
+
+  $("start").onclick = begin;
+  $("replay").onclick = begin;
+  $("prev").onclick = () => { go(idx - 1); restart(); };
+  $("next").onclick = () => { if (idx === slides.length - 1) finish(); else { go(idx + 1); restart(); } };
+  $("play").onclick = () => setPlaying(!playing);
+
+  document.addEventListener("keydown", e => {
+    if (!$("cover").classList.contains("hidden")) { if (e.key === "Enter" || e.key === " ") begin(); return; }
+    if (e.key === "ArrowRight") $("next").click();
+    else if (e.key === "ArrowLeft") $("prev").click();
+    else if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+  });
+
+  // Swipe
+  let x0 = null, y0 = null;
+  stage.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? $("next") : $("prev")).click();
+    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) setPlaying(!playing);
+    x0 = null;
+  });
+
+  // Floating hearts
+  const heartsEl = $("hearts");
+  function heart() {
+    const h = document.createElement("span");
+    h.textContent = "❤";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = (12 + Math.random() * 18) + "px";
+    h.style.animationDuration = (6 + Math.random() * 6) + "s";
+    heartsEl.appendChild(h);
+    setTimeout(() => h.remove(), 13000);
+  }
+  function burst(n) { for (let i = 0; i < n; i++) setTimeout(heart, i * 180); }
+  setInterval(() => { if (document.visibilityState === "visible") heart(); }, 2200);
+
+  go(0);
+})();
+</script>
+</body>
+</html>
